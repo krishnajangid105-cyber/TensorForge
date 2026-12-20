@@ -1,0 +1,22 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "tensorforge"
+version = "0.1.0"
+description = "C++20/SIMD automatic differentiation engine and operator-fusing mini deep learning compiler"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "torch"]
+bench = ["matplotlib", "torch"]
+
+[tool.scikit-build]
+wheel.packages = ["python/tensorforge"]
+cmake.build-type = "Release"
+cmake.define = { TF_BUILD_TESTS = "OFF", TF_BUILD_BENCHMARKS = "OFF" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]

@@ -1,0 +1,4 @@
+# python examples/train_mnist.py --data-dir <mnist dir> --epochs 2 --model cnn   (single shared core, see machine.json)
+model=cnn params=9,098 train=60000 test=10000
+epoch 1: loss=0.2158 test_acc=0.9775 time=12.4s
+epoch 2: loss=0.0730 test_acc=0.9831 time=12.2s

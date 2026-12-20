@@ -1,0 +1,16 @@
+Mini-GPT (818,176 params, 1200 steps, TinyShakespeare), temperature 0.8, prompt 'ROMEO:\n'
+
+ROMEO:
+This, I have the king, and percery, cousin,
+The some with to risort look me to face,
+For an dies to thing put a honour'd thank me
+Will dranter for the great of any measing him!
+
+First Serverer:
+O, and in the beak in gentlemen of thy grief?
+Marcius is the king, and all to Capaint
+To a so most that stren to the prople,' for no man heards,
+Marce, be sugnious! there done my face good sure.
+
+ROMEO:
+So 

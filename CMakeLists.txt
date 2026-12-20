@@ -1,0 +1,92 @@
+cmake_minimum_required(VERSION 3.20)
+project(tensorforge LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+option(TF_NATIVE "Compile with -march=native" ON)
+option(TF_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+option(TF_BUILD_TESTS "Build GoogleTest suite" ON)
+option(TF_BUILD_BENCHMARKS "Build Google Benchmark suite" ON)
+option(TF_BUILD_PYTHON "Build the pybind11 extension" ON)
+
+add_compile_options(-Wall -Wextra -Wpedantic)
+if(TF_SANITIZE)
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+find_package(OpenMP REQUIRED)
+
+file(GLOB_RECURSE TF_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/csrc/*.cpp)
+list(FILTER TF_SOURCES EXCLUDE REGEX "bindings\\.cpp$")
+
+add_library(tf_core STATIC ${TF_SOURCES})
+target_include_directories(tf_core PUBLIC ${CMAKE_SOURCE_DIR}/csrc)
+target_link_libraries(tf_core PUBLIC OpenMP::OpenMP_CXX)
+set_target_properties(tf_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(TF_NATIVE)
+  target_compile_options(tf_core PUBLIC -march=native)
+endif()
+if(TF_SANITIZE)
+  target_compile_options(tf_core PUBLIC -O1)
+else()
+  target_compile_options(tf_core PUBLIC -O3)
+endif()
+
+if(TF_BUILD_TESTS)
+  enable_testing()
+  find_package(GTest QUIET)
+  if(NOT GTest_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(googletest
+      URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(googletest)
+  endif()
+  include(GoogleTest)
+  file(GLOB TF_TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/cpp/*.cpp)
+  add_executable(tf_tests ${TF_TEST_SOURCES})
+  target_link_libraries(tf_tests PRIVATE tf_core GTest::gtest GTest::gtest_main)
+  gtest_discover_tests(tf_tests)
+endif()
+
+if(TF_BUILD_BENCHMARKS AND EXISTS ${CMAKE_SOURCE_DIR}/benchmarks/bench_gemm.cpp)
+  find_package(benchmark QUIET)
+  if(NOT benchmark_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(benchmark
+      URL https://github.com/google/benchmark/archive/refs/tags/v1.8.3.zip
+      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(benchmark)
+  endif()
+  add_executable(bench_gemm benchmarks/bench_gemm.cpp)
+  target_link_libraries(bench_gemm PRIVATE tf_core benchmark::benchmark benchmark::benchmark_main)
+endif()
+
+if(TF_BUILD_PYTHON)
+  find_package(Python 3.11 COMPONENTS Interpreter Development.Module REQUIRED)
+  find_package(pybind11 CONFIG QUIET)
+  if(NOT pybind11_FOUND)
+    execute_process(COMMAND ${Python_EXECUTABLE} -m pybind11 --cmakedir
+      OUTPUT_VARIABLE TF_PYBIND11_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+    find_package(pybind11 CONFIG REQUIRED PATHS ${TF_PYBIND11_DIR})
+  endif()
+  pybind11_add_module(_tensorforge csrc/bindings.cpp)
+  target_link_libraries(_tensorforge PRIVATE tf_core)
+  if(SKBUILD)
+    install(TARGETS _tensorforge LIBRARY DESTINATION tensorforge)
+  else()
+    add_custom_command(TARGET _tensorforge POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:_tensorforge>
+              ${CMAKE_SOURCE_DIR}/python/tensorforge/)
+  endif()
+endif()

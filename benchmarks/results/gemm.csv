@@ -1,0 +1,23 @@
+2026-12-20T02:27:08+00:00
+Running ./build/bench_gemm
+Run on (1 X 2100 MHz CPU )
+CPU Caches:
+  L1 Data 48 KiB (x1)
+  L1 Instruction 32 KiB (x1)
+  L2 Unified 2048 KiB (x1)
+  L3 Unified 266240 KiB (x1)
+Load Average: 0.96, 0.65, 0.28
+***WARNING*** Library was built as DEBUG. Timings may be affected.
+name,iterations,real_time,cpu_time,time_unit,bytes_per_second,items_per_second,label,error_occurred,error_message,"GFLOPS"
+"gemm/naive/256/0/256/iterations:20",20,16.8556,16.6447,ms,,,"naive",,,2.01593
+"gemm/naive/512/0/512/iterations:5",5,130.032,128.169,ms,,,"naive",,,2.09439
+"gemm/naive/1024/0/1024/iterations:2",2,8867.8,8803.75,ms,,,"naive",,,0.243928
+"gemm/naive/2048/0/2048/iterations:1",1,80973.5,80411.5,ms,,,"naive",,,0.213649
+"gemm/tiled/256/1/256/iterations:20",20,1.7505,1.74966,ms,,,"tiled",,,19.1777
+"gemm/tiled/512/1/512/iterations:20",20,14.261,14.257,ms,,,"tiled",,,18.8283
+"gemm/tiled/1024/1/1024/iterations:8",8,121.786,121.037,ms,,,"tiled",,,17.7423
+"gemm/tiled/2048/1/2048/iterations:3",3,1111.04,1104.75,ms,,,"tiled",,,15.551
+"gemm/simd_omp/256/2/256/iterations:200",200,0.38196,0.381205,ms,,,"simd_omp",,,88.022
+"gemm/simd_omp/512/2/512/iterations:200",200,2.94115,2.93826,ms,,,"simd_omp",,,91.3587
+"gemm/simd_omp/1024/2/1024/iterations:40",40,24.355,24.31,ms,,,"simd_omp",,,88.3375
+"gemm/simd_omp/2048/2/2048/iterations:10",10,218.237,217.611,ms,,,"simd_omp",,,78.9475
